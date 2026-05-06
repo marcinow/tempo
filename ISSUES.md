@@ -6,6 +6,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-1 · App shell with mode toggle
 
+**Status:** ✅ Implemented
+
 **Deliverable:** Open `index.html` → see two tabs ("My Tempo?" / "My Time?"), click to switch, layout holds at 375 px width.
 
 **Scope:**
@@ -24,6 +26,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 ---
 
 ## ISSUE-2 · Tempo tab: distance + time → live pace
+
+**Status:** ✅ Implemented
 
 **Depends on:** ISSUE-1
 
@@ -45,6 +49,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 ---
 
 ## ISSUE-3 · Time tab: distance + pace → live finish time
+
+**Status:** ✅ Implemented
 
 **Depends on:** ISSUE-1
 
@@ -68,6 +74,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-4 · Distance presets and unit toggle
 
+**Status:** ✅ Implemented
+
 **Depends on:** ISSUE-2 and ISSUE-3
 
 **Deliverable:** Tapping a chip fills the distance field; a toggle switches the input unit between meters and km.
@@ -86,6 +94,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 ---
 
 ## ISSUE-5 · Time and pace step controls
+
+**Status:** ✅ Implemented
 
 **Depends on:** ISSUE-2 and ISSUE-3
 
@@ -106,6 +116,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-6 · Splits table
 
+**Status:** ✅ Implemented
+
 **Depends on:** ISSUE-2 and ISSUE-3
 
 **Deliverable:** Below the result, a table shows cumulative split times at 1 km intervals.
@@ -124,6 +136,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 ---
 
 ## ISSUE-7 · URL hash encoding and Copy Link
+
+**Status:** ✅ Implemented
 
 **Depends on:** ISSUE-2 and ISSUE-3
 
@@ -147,6 +161,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-8 · Inline validation and error hints
 
+**Status:** ⬜ Not implemented
+
 **Depends on:** ISSUE-2 and ISSUE-3
 
 **Deliverable:** Every invalid or empty field shows a clear inline hint; no result is displayed until all inputs are valid.
@@ -168,6 +184,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-9 · Dark mode and mobile polish
 
+**Status:** ⬜ Not implemented
+
 **Depends on:** ISSUE-1
 
 **Deliverable:** App looks correct in dark mode and on a 375 px screen.
@@ -187,6 +205,8 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 ---
 
 ## ISSUE-10 · Collapsible splits table
+
+**Status:** ✅ Implemented
 
 **Depends on:** ISSUE-6
 
@@ -216,3 +236,25 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 - Clearing distance → splits container disappears; re-entering a value → toggle reappears collapsed (open state preserved).
 - Keyboard: toggle reachable and activatable via Tab + Enter/Space.
 - No horizontal scroll at 375 px; no console errors.
+
+---
+
+## ISSUE-11 · Distance input step size
+
+**Status:** ✅ Implemented
+
+**Depends on:** ISSUE-2 and ISSUE-3
+
+**Deliverable:** The distance `<input>` increments by 1 (not 0.01) when using arrow keys or the browser spinner.
+
+**Scope:**
+- Change `step="0.01"` to `step="1"` on both `#tempo-distance` and `#time-distance` inputs.
+- Arrow-key / spinner nudges: 1 m in meter mode, 1 km in km mode.
+- Typed fractional values (e.g. `21.0975`) continue to work — browsers allow typed values outside the step.
+- Chip-selected values (e.g. HM → `21.0975`) continue to work — set programmatically, unaffected by step.
+
+**Acceptance:**
+- Click the distance input and press ↑ once → value increases by 1 (not 0.01).
+- Manually type `21.0975` → accepted, calculation runs correctly.
+- Tapping the HM chip → fills `21.0975`, result updates correctly.
+- No console errors.

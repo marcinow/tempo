@@ -26,3 +26,9 @@ Issues 1–3 are the critical path. Everything else (4–9) is parallelizable on
 - ...
 - start new Claude session - to clear context - make it smaller
 - `> implement ISSUE-5`
+
+##  track the implementation progress
+
+show me a table summary of isssues from @ISSUES.md
+
+![alt text](image-1.png)
