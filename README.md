@@ -16,7 +16,7 @@ Break the PRD into independently-grabbable issues using vertical slices (tracer 
 
 
 The outcome:
-![alt text](image.png)
+![alt text](issue-table.png)
 Issues 1–3 are the critical path. Everything else (4–9) is parallelizable once the core tabs exist.
 
 ## regular mode - Sonnet
@@ -27,8 +27,13 @@ Issues 1–3 are the critical path. Everything else (4–9) is parallelizable on
 - start new Claude session - to clear context - make it smaller
 - `> implement ISSUE-5`
 
-##  track the implementation progress
+## track the implementation progress
 
 show me a table summary of isssues from @ISSUES.md
 
-![alt text](image-1.png)
+![alt text](issue-status-table.png)
+
+## add new issues
+
+- `plan mode`
+- `> add new issue to ISSUES.md file - don't plan the implementation yet - issue is about deploying the app to be publicly available, advise me first what are the options`

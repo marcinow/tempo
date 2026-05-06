@@ -258,3 +258,26 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 - Manually type `21.0975` → accepted, calculation runs correctly.
 - Tapping the HM chip → fills `21.0975`, result updates correctly.
 - No console errors.
+
+---
+
+## ISSUE-12 · Deploy to GitHub Pages
+
+**Status:** ⬜ Not implemented
+
+**Depends on:** ISSUE-1 (app must be functional)
+
+**Deliverable:** The app is publicly accessible via a stable `https://username.github.io/repo/` URL, served from GitHub Pages.
+
+**Scope:**
+- Create a public GitHub repository for the project.
+- Push `index.html` to the `main` branch (no build step needed — the file is self-contained).
+- Enable GitHub Pages in repository Settings → Pages → source: `main` branch, `/ (root)`.
+- Verify the deployed URL serves the correct file over HTTPS.
+- No CI/CD pipeline required; future updates deploy by pushing to `main`.
+
+**Acceptance:**
+- Opening the GitHub Pages URL in a browser shows the app.
+- Both tabs work, calculations are correct, Copy Link produces a URL with the Pages domain.
+- HTTPS is active (no mixed-content warnings).
+- Subsequent `git push` to `main` updates the live app within ~1 minute.
