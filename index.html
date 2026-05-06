@@ -272,16 +272,29 @@
     .splits { margin-top: 16px; display: none; }
     .splits.visible { display: block; }
 
-    .splits-title {
+    .splits-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      padding: 0 2px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
       font-size: 0.75rem;
       font-weight: 600;
+      font-family: inherit;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+      cursor: pointer;
+      text-align: left;
     }
 
-    .splits table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .splits-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    .splits table { width: 100%; border-collapse: collapse; font-size: 0.9rem; display: none; }
+    .splits.open table { display: table; }
 
     .splits th {
       text-align: left;
@@ -349,7 +362,7 @@
         <div class="result-empty" id="tempo-result-value">—</div>
       </div>
       <div class="splits" id="tempo-splits">
-        <div class="splits-title">Splits</div>
+        <button class="splits-toggle" id="tempo-splits-toggle">Splits <span class="splits-chevron">▶</span></button>
         <table>
           <thead><tr><th>Distance</th><th>Cumulative</th></tr></thead>
           <tbody id="tempo-splits-body"></tbody>
@@ -394,7 +407,7 @@
         <div class="result-empty" id="time-result-value">—</div>
       </div>
       <div class="splits" id="time-splits">
-        <div class="splits-title">Splits</div>
+        <button class="splits-toggle" id="time-splits-toggle">Splits <span class="splits-chevron">▶</span></button>
         <table>
           <thead><tr><th>Distance</th><th>Cumulative</th></tr></thead>
           <tbody id="time-splits-body"></tbody>
@@ -412,6 +425,8 @@
     let distUnit    = 'm';   // 'm' | 'km'
     let currentMode = 'tempo'; // 'tempo' | 'time'
     let activeChipKm = null;
+    let tempoSplitsOpen = false;
+    let timeSplitsOpen  = false;
 
     // ── Parsing helpers ────────────────────────────────────────────────────────
     // "h:mm:ss" | "m:ss" | bare seconds → integer seconds or null
@@ -679,6 +694,26 @@
       const next = Math.max(1, current + delta);
       timePace.value = formatPace(next);
       calcTime();
+    });
+
+    // ── Splits toggle ─────────────────────────────────────────────────────────
+    function applySplitsOpen(container, chevron, isOpen) {
+      container.classList.toggle('open', isOpen);
+      chevron.textContent = isOpen ? '▼' : '▶';
+    }
+
+    document.getElementById('tempo-splits-toggle').addEventListener('click', () => {
+      tempoSplitsOpen = !tempoSplitsOpen;
+      const container = document.getElementById('tempo-splits');
+      const chevron   = container.querySelector('.splits-chevron');
+      applySplitsOpen(container, chevron, tempoSplitsOpen);
+    });
+
+    document.getElementById('time-splits-toggle').addEventListener('click', () => {
+      timeSplitsOpen = !timeSplitsOpen;
+      const container = document.getElementById('time-splits');
+      const chevron   = container.querySelector('.splits-chevron');
+      applySplitsOpen(container, chevron, timeSplitsOpen);
     });
 
     // ── Tab switching ──────────────────────────────────────────────────────────

@@ -183,3 +183,36 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 - Switch OS to dark mode → app updates without reload; all text remains legible.
 - No element overflows or clips at 375 px.
 - Copy Link button reachable without zooming.
+
+---
+
+## ISSUE-10 · Collapsible splits table
+
+**Depends on:** ISSUE-6
+
+**Deliverable:** The splits table is hidden by default; a toggle in the splits header lets the user expand and collapse it.
+
+**Scope:**
+- Splits table collapsed by default — the toggle row is visible (when a valid result exists) but the table itself is not shown until the user clicks it.
+- The splits header becomes a clickable toggle button: label reads "Splits ▶" when collapsed, "Splits ▼" when expanded.
+- Per-tab open state (`tempoSplitsOpen`, `timeSplitsOpen`) — toggling one tab does not affect the other.
+- Open state persists across recalculations: if splits are open and the user changes an input, the table stays open and updates live.
+- When a result is cleared (invalid input), the splits container hides entirely; the open state is preserved so it reopens if the input becomes valid again.
+- Touch target for the toggle header ≥ 44 px tall.
+
+**Implementation notes:**
+- Two boolean state variables: `tempoSplitsOpen = false`, `timeSplitsOpen = false`.
+- `.splits.visible` continues to mean "has valid data" (controls whether the toggle row is shown).
+- New CSS class `.splits.open` makes the `<table>` visible inside a `.splits.visible` container.
+- The `.splits-title` `<div>` becomes a `<button class="splits-toggle">` so it is keyboard-accessible.
+- `buildSplits()` adds/removes `.visible` as before; it does NOT manage `.open` — that is only touched by the click handler.
+- Click listeners on `#tempo-splits-toggle` and `#time-splits-toggle` toggle `.open` on their parent and flip the chevron span text.
+
+**Acceptance:**
+- Page loads with valid hash inputs → result shows, splits toggle is visible but table is collapsed.
+- Clicking toggle → table expands, chevron points down (`▼`).
+- Clicking again → table collapses, chevron points right (`▶`).
+- Changing distance while splits are open → table stays open and rows update.
+- Clearing distance → splits container disappears; re-entering a value → toggle reappears collapsed (open state preserved).
+- Keyboard: toggle reachable and activatable via Tab + Enter/Space.
+- No horizontal scroll at 375 px; no console errors.
