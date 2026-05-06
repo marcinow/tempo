@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tempo & Time</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --border: #e0e0e0;
+      --text: #1a1a1a;
+      --text-muted: #666666;
+      --accent: #2563eb;
+      --accent-fg: #ffffff;
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --surface: #1e1e1e;
+        --border: #333333;
+        --text: #f0f0f0;
+        --text-muted: #999999;
+        --accent: #3b82f6;
+        --accent-fg: #ffffff;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .app { width: 100%; max-width: 480px; }
+
+    h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Mode toggle ── */
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: calc(var(--radius) - 2px);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); }
+    .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Panels ── */
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .panel[aria-hidden="false"] { display: block; }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 20px; }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .field input.invalid { border-color: #ef4444; }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: #ef4444;
+      margin-top: 5px;
+      min-height: 1em;
+    }
+
+    /* ── Unit toggle ── */
+    .unit-toggle {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .unit-btn {
+      padding: 3px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .unit-btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .unit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Preset chips ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Result ── */
+    .result {
+      margin-top: 8px;
+      padding: 20px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .result-value {
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .result-unit {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .result-empty { font-size: 1.5rem; color: var(--border); font-weight: 600; }
+
+    /* ── Action row ── */
+    .action-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .copy-btn {
+      padding: 10px 24px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: #22c55e; color: #22c55e; }
+    .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Nudge (step) controls ── */
+    .nudge-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .nudge-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 44px;
+      transition: border-color 0.12s, color 0.12s;
+    }
+
+    .nudge-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nudge-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Splits table ── */
+    .splits { margin-top: 16px; display: none; }
+    .splits.visible { display: block; }
+
+    .splits-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .splits table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+
+    .splits th {
+      text-align: left;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .splits th:last-child { text-align: right; }
+
+    .splits td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    .splits td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .splits tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Running Calculator</h1>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-tempo" id="tab-tempo">My Tempo?</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-time" id="tab-time">My Time?</button>
+    </div>
+
+    <!-- Tempo panel -->
+    <div class="panel" id="panel-tempo" role="tabpanel" aria-labelledby="tab-tempo" aria-hidden="false">
+      <div class="field">
+        <div class="field-header">
+          <label id="tempo-dist-label" for="tempo-distance">Distance (m)</label>
+          <div class="unit-toggle" id="tempo-unit-toggle">
+            <button class="unit-btn active" data-unit="m">m</button>
+            <button class="unit-btn" data-unit="km">km</button>
+          </div>
+        </div>
+        <input type="number" id="tempo-distance" min="0" step="0.01" placeholder="e.g. 400">
+        <div class="chips" id="tempo-chips">
+          <button class="chip" data-km="0.2"      data-unit="m">200m</button>
+          <button class="chip" data-km="0.4"      data-unit="m">400m</button>
+          <button class="chip" data-km="0.8"      data-unit="m">800m</button>
+          <button class="chip" data-km="1"        data-unit="km">1K</button>
+          <button class="chip" data-km="5"        data-unit="km">5K</button>
+          <button class="chip" data-km="10"       data-unit="km">10K</button>
+          <button class="chip" data-km="21.0975"  data-unit="km">HM</button>
+          <button class="chip" data-km="42.195"   data-unit="km">M</button>
+        </div>
+        <div class="field-hint" id="tempo-distance-hint"></div>
+      </div>
+      <div class="field">
+        <div class="field-header"><label for="tempo-time">Finish time</label></div>
+        <input type="text" id="tempo-time" placeholder="e.g. 50:00 or 1:45:00" autocomplete="off" inputmode="numeric">
+        <div class="nudge-row" id="tempo-time-nudges">
+          <button class="nudge-btn" data-delta="-3600">−1h</button>
+          <button class="nudge-btn" data-delta="-600">−10m</button>
+          <button class="nudge-btn" data-delta="600">+10m</button>
+          <button class="nudge-btn" data-delta="3600">+1h</button>
+        </div>
+        <div class="field-hint" id="tempo-time-hint"></div>
+      </div>
+      <div class="result">
+        <div class="result-label">Pace</div>
+        <div class="result-empty" id="tempo-result-value">—</div>
+      </div>
+      <div class="splits" id="tempo-splits">
+        <div class="splits-title">Splits</div>
+        <table>
+          <thead><tr><th>Distance</th><th>Cumulative</th></tr></thead>
+          <tbody id="tempo-splits-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Time panel -->
+    <div class="panel" id="panel-time" role="tabpanel" aria-labelledby="tab-time" aria-hidden="true">
+      <div class="field">
+        <div class="field-header">
+          <label id="time-dist-label" for="time-distance">Distance (m)</label>
+          <div class="unit-toggle" id="time-unit-toggle">
+            <button class="unit-btn active" data-unit="m">m</button>
+            <button class="unit-btn" data-unit="km">km</button>
+          </div>
+        </div>
+        <input type="number" id="time-distance" min="0" step="0.01" placeholder="e.g. 400">
+        <div class="chips" id="time-chips">
+          <button class="chip" data-km="0.2"      data-unit="m">200m</button>
+          <button class="chip" data-km="0.4"      data-unit="m">400m</button>
+          <button class="chip" data-km="0.8"      data-unit="m">800m</button>
+          <button class="chip" data-km="1"        data-unit="km">1K</button>
+          <button class="chip" data-km="5"        data-unit="km">5K</button>
+          <button class="chip" data-km="10"       data-unit="km">10K</button>
+          <button class="chip" data-km="21.0975"  data-unit="km">HM</button>
+          <button class="chip" data-km="42.195"   data-unit="km">M</button>
+        </div>
+        <div class="field-hint" id="time-distance-hint"></div>
+      </div>
+      <div class="field">
+        <div class="field-header"><label for="time-pace">Pace (min/km)</label></div>
+        <input type="text" id="time-pace" placeholder="e.g. 5:00" autocomplete="off" inputmode="numeric">
+        <div class="nudge-row" id="time-pace-nudges">
+          <button class="nudge-btn" data-delta="-10">−10s</button>
+          <button class="nudge-btn" data-delta="10">+10s</button>
+        </div>
+        <div class="field-hint" id="time-pace-hint"></div>
+      </div>
+      <div class="result">
+        <div class="result-label">Finish time</div>
+        <div class="result-empty" id="time-result-value">—</div>
+      </div>
+      <div class="splits" id="time-splits">
+        <div class="splits-title">Splits</div>
+        <table>
+          <thead><tr><th>Distance</th><th>Cumulative</th></tr></thead>
+          <tbody id="time-splits-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="copy-btn" id="copy-btn">Copy link</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Shared state ───────────────────────────────────────────────────────────
+    let distUnit    = 'm';   // 'm' | 'km'
+    let currentMode = 'tempo'; // 'tempo' | 'time'
+    let activeChipKm = null;
+
+    // ── Parsing helpers ────────────────────────────────────────────────────────
+    // "h:mm:ss" | "m:ss" | bare seconds → integer seconds or null
+    function parseTime(str) {
+      const s = str.trim();
+      if (!s) return null;
+      const parts = s.split(':');
+      if (parts.some(p => p === '' || isNaN(p))) return null;
+      if (parts.length === 1) {
+        const v = Math.floor(Number(parts[0]));
+        return v > 0 ? v : null;
+      }
+      if (parts.length === 2) {
+        const m = Math.floor(Number(parts[0]));
+        const sec = Math.floor(Number(parts[1]));
+        if (sec < 0 || sec > 59) return null;
+        const total = m * 60 + sec;
+        return total > 0 ? total : null;
+      }
+      if (parts.length === 3) {
+        const h = Math.floor(Number(parts[0]));
+        const m = Math.floor(Number(parts[1]));
+        const sec = Math.floor(Number(parts[2]));
+        if (m < 0 || m > 59 || sec < 0 || sec > 59) return null;
+        const total = h * 3600 + m * 60 + sec;
+        return total > 0 ? total : null;
+      }
+      return null;
+    }
+
+    // Read a distance input and return km, accounting for distUnit. null if invalid.
+    function getDistKm(inputEl) {
+      const raw = inputEl.value.trim();
+      if (raw === '') return null;
+      const v = parseFloat(raw);
+      if (isNaN(v) || v <= 0) return null;
+      return distUnit === 'm' ? v / 1000 : v;
+    }
+
+    // km value → display value string for current unit
+    function kmToDisplay(km) {
+      if (distUnit === 'm') return String(Math.round(km * 1000 * 1e6) / 1e6);
+      return String(km);
+    }
+
+    // ── Formatting helpers ─────────────────────────────────────────────────────
+    function formatPace(paceSeconds) {
+      const m = Math.floor(paceSeconds / 60);
+      const s = paceSeconds % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatTime(totalSeconds) {
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ── DOM refs ───────────────────────────────────────────────────────────────
+    const tempoSplits     = document.getElementById('tempo-splits');
+    const tempoSplitsBody = document.getElementById('tempo-splits-body');
+    const timeSplits      = document.getElementById('time-splits');
+    const timeSplitsBody  = document.getElementById('time-splits-body');
+
+    const tempoDistance  = document.getElementById('tempo-distance');
+    const tempoTime      = document.getElementById('tempo-time');
+    const tempoResultEl  = document.getElementById('tempo-result-value');
+    const tempoDistHint  = document.getElementById('tempo-distance-hint');
+    const tempoTimeHint  = document.getElementById('tempo-time-hint');
+    const tempoDistLabel = document.getElementById('tempo-dist-label');
+
+    const timeDistance   = document.getElementById('time-distance');
+    const timePace       = document.getElementById('time-pace');
+    const timeResultEl   = document.getElementById('time-result-value');
+    const timeDistHint   = document.getElementById('time-distance-hint');
+    const timePaceHint   = document.getElementById('time-pace-hint');
+    const timeDistLabel  = document.getElementById('time-dist-label');
+
+    // ── Splits builder ────────────────────────────────────────────────────────
+    function buildSplits(distKm, paceS, bodyEl, containerEl) {
+      if (distKm === null || paceS === null) {
+        containerEl.classList.remove('visible');
+        return;
+      }
+      const full = Math.floor(distKm);
+      const rows = [];
+      for (let i = 1; i <= full; i++) {
+        rows.push({ label: `${i} km`, secs: Math.round(paceS * i) });
+      }
+      if (distKm - full > 1e-9) {
+        rows.push({ label: `${distKm} km`, secs: Math.round(paceS * distKm) });
+      }
+      bodyEl.innerHTML = rows.map(r =>
+        `<tr><td>${r.label}</td><td>${formatTime(r.secs)}</td></tr>`
+      ).join('');
+      containerEl.classList.toggle('visible', rows.length > 0);
+    }
+
+    // ── Unit toggle ────────────────────────────────────────────────────────────
+    function applyUnit(newUnit) {
+      if (newUnit === distUnit) return;
+
+      // Convert current value to new unit before switching
+      const currentKm = distUnit === 'm'
+        ? parseFloat(tempoDistance.value) / 1000
+        : parseFloat(tempoDistance.value);
+
+      distUnit = newUnit;
+      updateUnitUI();
+
+      if (!isNaN(currentKm) && currentKm > 0) {
+        const display = kmToDisplay(currentKm);
+        tempoDistance.value = display;
+        timeDistance.value  = display;
+      }
+
+      recalcBoth();
+    }
+
+    function updateUnitUI() {
+      const label = distUnit === 'm' ? 'Distance (m)' : 'Distance (km)';
+      tempoDistLabel.textContent = label;
+      timeDistLabel.textContent  = label;
+
+      const placeholder = distUnit === 'm' ? 'e.g. 400' : 'e.g. 10';
+      tempoDistance.placeholder = placeholder;
+      timeDistance.placeholder  = placeholder;
+
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.unit === distUnit);
+      });
+    }
+
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyUnit(btn.dataset.unit));
+    });
+
+    // ── Preset chips ───────────────────────────────────────────────────────────
+    function applyChip(km, preferredUnit) {
+      distUnit = preferredUnit;
+      updateUnitUI();
+      activeChipKm = km;
+
+      const display = kmToDisplay(km);
+      tempoDistance.value = display;
+      timeDistance.value  = display;
+
+      updateChipActive();
+      recalcBoth();
+    }
+
+    function updateChipActive() {
+      document.querySelectorAll('.chip').forEach(chip => {
+        chip.classList.toggle('active', parseFloat(chip.dataset.km) === activeChipKm);
+      });
+    }
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => applyChip(parseFloat(chip.dataset.km), chip.dataset.unit));
+    });
+
+    // Typing in the distance field clears the active chip
+    [tempoDistance, timeDistance].forEach(el => {
+      el.addEventListener('input', () => {
+        activeChipKm = null;
+        updateChipActive();
+      });
+    });
+
+    // ── Validation helper ──────────────────────────────────────────────────────
+    function validateDist(inputEl, hintEl) {
+      const raw = inputEl.value.trim();
+      if (raw === '') { hintEl.textContent = ''; inputEl.classList.remove('invalid'); return null; }
+      const km = getDistKm(inputEl);
+      if (km === null) {
+        hintEl.textContent = 'Enter a positive number';
+        inputEl.classList.add('invalid');
+        return null;
+      }
+      hintEl.textContent = '';
+      inputEl.classList.remove('invalid');
+      return km;
+    }
+
+    // ── Tempo calculation ──────────────────────────────────────────────────────
+    function calcTempo() {
+      const km      = validateDist(tempoDistance, tempoDistHint);
+      const rawTime = tempoTime.value.trim();
+      const totalSec = parseTime(rawTime);
+
+      if (totalSec === null) {
+        if (rawTime !== '') { tempoTimeHint.textContent = 'Enter a time, e.g. 45:00'; tempoTime.classList.add('invalid'); }
+        else { tempoTimeHint.textContent = ''; tempoTime.classList.remove('invalid'); }
+      } else {
+        tempoTimeHint.textContent = '';
+        tempoTime.classList.remove('invalid');
+      }
+
+      if (km === null || totalSec === null) {
+        tempoResultEl.className = 'result-empty';
+        tempoResultEl.innerHTML = '—';
+        buildSplits(null, null, tempoSplitsBody, tempoSplits);
+        return;
+      }
+
+      const paceS = Math.round(totalSec / km);
+      tempoResultEl.className = 'result-value';
+      tempoResultEl.innerHTML = `${formatPace(paceS)}<span class="result-unit">/km</span>`;
+      buildSplits(km, paceS, tempoSplitsBody, tempoSplits);
+      if (currentMode === 'tempo') updateHash();
+    }
+
+    // ── Time calculation ───────────────────────────────────────────────────────
+    function calcTime() {
+      const km     = validateDist(timeDistance, timeDistHint);
+      const rawPace = timePace.value.trim();
+      const paceS   = parseTime(rawPace);
+
+      if (paceS === null) {
+        if (rawPace !== '') { timePaceHint.textContent = 'Enter a pace, e.g. 5:00'; timePace.classList.add('invalid'); }
+        else { timePaceHint.textContent = ''; timePace.classList.remove('invalid'); }
+      } else {
+        timePaceHint.textContent = '';
+        timePace.classList.remove('invalid');
+      }
+
+      if (km === null || paceS === null) {
+        timeResultEl.className = 'result-empty';
+        timeResultEl.innerHTML = '—';
+        buildSplits(null, null, timeSplitsBody, timeSplits);
+        return;
+      }
+
+      timeResultEl.className = 'result-value';
+      timeResultEl.textContent = formatTime(Math.round(paceS * km));
+      buildSplits(km, paceS, timeSplitsBody, timeSplits);
+      if (currentMode === 'time') updateHash();
+    }
+
+    function recalcBoth() { calcTempo(); calcTime(); }
+
+    tempoDistance.addEventListener('input', calcTempo);
+    tempoTime.addEventListener('input', calcTempo);
+    timeDistance.addEventListener('input', calcTime);
+    timePace.addEventListener('input', calcTime);
+
+    // ── Nudge handlers ─────────────────────────────────────────────────────────
+    document.getElementById('tempo-time-nudges').addEventListener('click', e => {
+      const btn = e.target.closest('.nudge-btn');
+      if (!btn) return;
+      const delta = parseInt(btn.dataset.delta, 10);
+      const current = parseTime(tempoTime.value.trim()) ?? 0;
+      const next = Math.max(1, current + delta);
+      tempoTime.value = formatTime(next);
+      calcTempo();
+    });
+
+    document.getElementById('time-pace-nudges').addEventListener('click', e => {
+      const btn = e.target.closest('.nudge-btn');
+      if (!btn) return;
+      const delta = parseInt(btn.dataset.delta, 10);
+      const current = parseTime(timePace.value.trim()) ?? 0;
+      const next = Math.max(1, current + delta);
+      timePace.value = formatPace(next);
+      calcTime();
+    });
+
+    // ── Tab switching ──────────────────────────────────────────────────────────
+    const tabs   = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+
+    function switchTab(targetId) {
+      currentMode = targetId === 'tab-tempo' ? 'tempo' : 'time';
+
+      // Sync distance value between panels
+      if (currentMode === 'time') timeDistance.value = tempoDistance.value;
+      else tempoDistance.value = timeDistance.value;
+
+      tabs.forEach(t   => t.setAttribute('aria-selected', t.id === targetId));
+      panels.forEach(p => p.setAttribute('aria-hidden', p.getAttribute('aria-labelledby') !== targetId));
+
+      updateHash();
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.id)));
+
+    // ── URL hash ──────────────────────────────────────────────────────────────
+    function updateHash() {
+      const distInput = currentMode === 'tempo' ? tempoDistance : timeDistance;
+      const km = getDistKm(distInput);
+      const params = new URLSearchParams();
+
+      params.set('mode', currentMode);
+      if (km !== null) params.set('d', km);
+      params.set('u', distUnit);
+
+      if (currentMode === 'tempo') {
+        const t = tempoTime.value.trim();
+        if (t) params.set('t', t);
+      } else {
+        const p = timePace.value.trim();
+        if (p) params.set('p', p);
+      }
+
+      location.hash = params.toString();
+    }
+
+    function loadFromHash() {
+      const hash = location.hash.slice(1);
+      if (!hash) return;
+
+      let params;
+      try { params = new URLSearchParams(hash); } catch { return; }
+
+      const mode = params.get('mode');
+      if (mode !== 'tempo' && mode !== 'time') return;
+
+      // Unit
+      const u = params.get('u');
+      if (u === 'm' || u === 'km') { distUnit = u; updateUnitUI(); }
+
+      // Distance (always stored in km in the hash)
+      const d = params.get('d');
+      if (d !== null) {
+        const km = parseFloat(d);
+        if (!isNaN(km) && km > 0) {
+          const display = kmToDisplay(km);
+          tempoDistance.value = display;
+          timeDistance.value  = display;
+        }
+      }
+
+      // Mode
+      currentMode = mode;
+      const tabId = mode === 'tempo' ? 'tab-tempo' : 'tab-time';
+      tabs.forEach(t   => t.setAttribute('aria-selected', t.id === tabId));
+      panels.forEach(p => p.setAttribute('aria-hidden', p.getAttribute('aria-labelledby') !== tabId));
+
+      // Mode-specific field
+      if (mode === 'tempo') {
+        const t = params.get('t');
+        if (t) tempoTime.value = t;
+      } else {
+        const p = params.get('p');
+        if (p) timePace.value = p;
+      }
+
+      recalcBoth();
+    }
+
+    // ── Copy link button ───────────────────────────────────────────────────────
+    const copyBtn = document.getElementById('copy-btn');
+    let copyTimer = null;
+
+    function flashCopied() {
+      copyBtn.textContent = 'Copied!';
+      copyBtn.classList.add('copied');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = 'Copy link';
+        copyBtn.classList.remove('copied');
+      }, 1500);
+    }
+
+    copyBtn.addEventListener('click', () => {
+      updateHash();
+      const url = window.location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(flashCopied).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); flashCopied(); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    // ── Boot ───────────────────────────────────────────────────────────────────
+    loadFromHash();
+  </script>
+</body>
+</html>
