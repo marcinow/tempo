@@ -1,3 +1,7 @@
+## deployed on GitHub
+
+https://marcinow.github.io/tempo/
+
 ## plan mode - Opus
 
 /grill-me

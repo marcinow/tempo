@@ -263,7 +263,7 @@ Each issue is a vertical slice: it delivers a working, user-visible feature end-
 
 ## ISSUE-12 · Deploy to GitHub Pages
 
-**Status:** ⬜ Not implemented
+**Status:** ✅ Implemented manually
 
 **Depends on:** ISSUE-1 (app must be functional)
 
